@@ -28,7 +28,7 @@ export const metadata = {
       <span>CLI</span>
     </nav>
     <h1 id="cli">CLI 参考</h1>
-    <p className="lede">本地工作流有三个一级命令：<code>{"syndroo connect"}</code>、<code>{"syndroo publish"}</code> 和 <code>{"syndroo status"}</code>。可选的 <code>{"syndroo server"}</code> 命令族用于部署和操作由用户自己拥有的 Cloudflare Worker。重试是 <code>{"syndroo publish"}</code> 的一种模式，而 <code>{"syndroo status"}</code> 中的查询是只读的。站点发布时，本页的每条命令和每个参数都会对照已构建的 CLI 检查。</p>
+    <p className="lede">本地工作流有三个一级命令：<code>{"syndroo connect"}</code>、<code>{"syndroo publish"}</code> 和 <code>{"syndroo status"}</code>。只读的第四个命令 <code>{"syndroo fetch"}</code> 从 X 官方数据存档中把帖子采集到内容仓库；它已合并进产品仓库，将在下一个 npm 版本中发布，因此本站所描述的软件包尚不包含它。可选的 <code>{"syndroo server"}</code> 命令族用于部署和操作由用户自己拥有的 Cloudflare Worker。重试是 <code>{"syndroo publish"}</code> 的一种模式，而 <code>{"syndroo status"}</code> 中的查询是只读的。站点发布时，本页的每条命令和每个参数都会对照已构建的 CLI 检查。</p>
 
     <h2 id="global-flags">全局参数</h2>
     <p>这些参数会在命令之前解析，因此放在命令行任意位置都可以，并且绝不会传给命令。</p>
@@ -211,6 +211,10 @@ export const metadata = {
             <td>分页读取最近的操作摘要。</td>
           </tr>
           <tr>
+            <th scope="row"><code>{"--fetch"}</code></th>
+            <td>读取 fetch 台账摘要。</td>
+          </tr>
+          <tr>
             <th scope="row"><code>{"--limit"}</code></th>
             <td><code>{"--operations"}</code> 的分页大小，范围为 1 到 100。</td>
           </tr>
@@ -222,6 +226,60 @@ export const metadata = {
       </table>
     </div>
     <p><code>{"--connections"}</code>、<code>{"--operation"}</code> 和 <code>{"--operations"}</code> 互斥，<code>{"--provider"}</code> 不能与任一操作选择器组合，而未使用 <code>{"--operations"}</code> 却传入 <code>{"--limit"}</code> 或 <code>{"--cursor"}</code> 属于用法错误。</p>
+
+    <h2 id="fetch">syndroo fetch</h2>
+    <pre data-label="usage"><code>{"syndroo fetch [options]"}</code></pre>
+    <p>从 X 官方数据存档中把帖子采集到一个内容仓库，采用 grantdai-data 的布局：双语 Markdown 文件成对放在 <code>{"tweets/{zh,en}/"}</code> 下，媒体放在 <code>{"assets/tweets/"}</code> 下。这里的 X 是一个 Source（来源），不是发布提供商：该命令只读取本地存档，从不访问网络。它已合并进产品仓库，将在下一个 npm 版本中发布；本站所描述的软件包尚不包含它。它已针对存档样本完成验证，真实存档验收仍待完成。</p>
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">参数</th>
+            <th scope="col">含义</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>{"--archive <path>"}</code></th>
+            <td>X 数据存档：一个 <code>{".zip"}</code> 文件或已解压的目录。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--since <date>"}</code></th>
+            <td>要采集的最早 JST 日期，格式为 <code>{"YYYY-MM-DD"}</code>。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--until <date>"}</code></th>
+            <td>要采集的最晚 JST 日期，格式为 <code>{"YYYY-MM-DD"}</code>，包含当天。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--target <dir>"}</code></th>
+            <td>要写入的内容仓库。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--editorial <file>"}</code></th>
+            <td>读取由 Agent 提供的编辑 JSON：slug、标题、标签和译文。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--execute"}</code></th>
+            <td>执行已准备的计划；审批令牌以 JSON 形式从标准输入传入。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--request-id <id>"}</code></th>
+            <td>为本次逻辑调用提供稳定身份。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--dry-run"}</code></th>
+            <td>只准备：不写入任何状态，也不保留计划。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--yes"}</code></th>
+            <td>执行本进程刚刚准备好的计划，且不绕过任何检查。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>一次运行先做准备：读取存档，冻结采集到的帖子和草稿工作区，不向目标仓库写入任何内容。中文草稿来自存档文本；英文草稿来自编辑文件，由 Agent 提供。执行前会重新校验最终草稿：只要编辑占位符还在就拒绝执行，目标文件已经存在时同样拒绝。<code>{"syndroo status --fetch"}</code> 会打印 fetch 台账摘要。</p>
+    <p>ZIP64 存档会被拒绝：体积超过 4 GiB 或条目超过 65,535 个的存档无法采集。已经在 X 上删除的帖子不会出现在存档中，因此永远不会被采集。存档中的视频不带静帧，因此编辑输入还必须为视频提供一张海报图片。</p>
 
     <h2 id="server">syndroo server</h2>
     <p><code>{"server init"}</code> 会安装已发布的 <code>{"@syndroo/cli"}</code> 和 <code>{"@syndroo/cloudflare"}</code> 包，并安装项目本地 Wrangler。该工作流只在模拟环境中测试过，尚未进行真实 Cloudflare、GitHub、Meta 或 Threads 验收。npm 发布和产品部署是彼此独立的发布操作。</p>
@@ -323,6 +381,7 @@ export const metadata = {
     <li><a href="#connect">syndroo connect</a></li>
     <li><a href="#publish">syndroo publish</a></li>
     <li><a href="#status">syndroo status</a></li>
+    <li><a href="#fetch">syndroo fetch</a></li>
     <li><a href="#server">syndroo server</a></li>
     <li><a href="#exit-codes">退出码</a></li>
     <li><a href="#related">相关内容</a></li>

@@ -266,7 +266,9 @@ export const SYNDROO_AGENT_PROMPT_ZH = `你是一名可在本地终端执行命�
  * The accepted CLI surface the documentation is allowed to print.
  *
  * Mirrors the accepted local decision Q13 and the approved self-hosted
- * Server/Threads slice: the local commands (`connect`, `publish`, `status`)
+ * Server/Threads slice: the local commands (`connect`, `publish`, `status`,
+ * plus the read-side `fetch`, merged in the product repository and shipping
+ * in the next npm release rather than in the documented packages)
  * plus the exact nested `server` command paths below. The global flags are
  * `--config`, `--json`, `--verbose`, `--no-color`, `--help` and `--version`.
  * `--help` and `--version` are the documented help/version surface.
@@ -314,7 +316,22 @@ export const cliSurface = {
     },
     {
       name: "status",
-      flags: ["--provider", "--connections", "--operation", "--operations", "--limit", "--cursor"],
+      flags: ["--provider", "--connections", "--operation", "--operations", "--fetch", "--limit", "--cursor"],
+    },
+    {
+      name: "fetch",
+      flags: [
+        "--archive",
+        "--since",
+        "--until",
+        "--target",
+        "--editorial",
+        "--execute",
+        "--request-id",
+        "--dry-run",
+        "--yes",
+      ],
+      valueFlags: ["--archive", "--since", "--until", "--target", "--editorial", "--request-id"],
     },
     {
       name: "server",

@@ -59,6 +59,10 @@ export const metadata = {
             <th scope="row"><code>{"syndroo status"}</code></th>
             <td>Read providers, connections and operations. Read-only: it never contacts a platform and never repairs local state.</td>
           </tr>
+          <tr>
+            <th scope="row"><code>{"syndroo fetch --archive <file>"}</code></th>
+            <td>Collect posts from an official X data archive into a content repository. Read-side only: it reads a local archive and never touches the network. Not in the {versions.cli} packages this site documents: merged in the product repository and shipping in the next npm release, verified against archive fixtures with real-archive acceptance still pending.</td>
+          </tr>
         </tbody>
       </table>
     </div>
