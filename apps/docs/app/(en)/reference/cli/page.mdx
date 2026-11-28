@@ -28,7 +28,7 @@ export const metadata = {
       <span>CLI</span>
     </nav>
     <h1 id="cli">CLI reference</h1>
-    <p className="lede">The local workflow has three first-level commands: <code>{"syndroo connect"}</code>,{" "} <code>{"syndroo publish"}</code> and <code>{"syndroo status"}</code>. An optional <code>{"syndroo server"}</code> family deploys and operates a user-owned Cloudflare Worker. Retrying is a mode of <code>{"syndroo publish"}</code>, and querying is read-only in <code>{"syndroo status"}</code>. Every command and flag on this page is checked against the built CLI when the site is published.</p>
+    <p className="lede">The local workflow has three first-level commands: <code>{"syndroo connect"}</code>,{" "} <code>{"syndroo publish"}</code> and <code>{"syndroo status"}</code>. A read-side fourth command, <code>{"syndroo fetch"}</code>, collects posts from an official X data archive into a content repository; it is merged in the product repository and ships in the next npm release, so the packages this site documents do not contain it yet. An optional <code>{"syndroo server"}</code> family deploys and operates a user-owned Cloudflare Worker. Retrying is a mode of <code>{"syndroo publish"}</code>, and querying is read-only in <code>{"syndroo status"}</code>. Every command and flag on this page is checked against the built CLI when the site is published.</p>
 
     <h2 id="global-flags">Global flags</h2>
     <p>These are read before the command, so they work in any position on the line and are never passed to a command.</p>
@@ -211,6 +211,10 @@ export const metadata = {
             <td>Page through the recent operation summaries.</td>
           </tr>
           <tr>
+            <th scope="row"><code>{"--fetch"}</code></th>
+            <td>Read the fetch ledger summary.</td>
+          </tr>
+          <tr>
             <th scope="row"><code>{"--limit"}</code></th>
             <td>Page size for <code>{"--operations"}</code>, from 1 to 100.</td>
           </tr>
@@ -222,6 +226,60 @@ export const metadata = {
       </table>
     </div>
     <p><code>{"--connections"}</code>, <code>{"--operation"}</code> and{" "} <code>{"--operations"}</code> are mutually exclusive, <code>{"--provider"}</code> cannot be combined with either operation selector, and <code>{"--limit"}</code> or{" "} <code>{"--cursor"}</code> without <code>{"--operations"}</code> is a usage error.</p>
+
+    <h2 id="fetch">syndroo fetch</h2>
+    <pre data-label="usage"><code>{"syndroo fetch [options]"}</code></pre>
+    <p>Collects posts from an official X data archive into a content repository, in the grantdai-data layout: bilingual Markdown pairs under <code>{"tweets/{zh,en}/"}</code> and media under <code>{"assets/tweets/"}</code>. X is a Source here, not a publish provider: the command reads a local archive and never touches the network. It is merged in the product repository and ships in the next npm release; the packages this site documents do not contain it. It is verified against archive fixtures, and real-archive acceptance is still pending.</p>
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Flag</th>
+            <th scope="col">Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>{"--archive <path>"}</code></th>
+            <td>The X data archive: a <code>{".zip"}</code> file or an extracted directory.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--since <date>"}</code></th>
+            <td>First JST date to collect, as <code>{"YYYY-MM-DD"}</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--until <date>"}</code></th>
+            <td>Last JST date to collect, as <code>{"YYYY-MM-DD"}</code>; inclusive.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--target <dir>"}</code></th>
+            <td>The content repository to write into.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--editorial <file>"}</code></th>
+            <td>Read the agent-supplied editorial JSON: slugs, titles, tags and translations.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--execute"}</code></th>
+            <td>Execute a prepared plan; the approval token arrives as JSON on standard input.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--request-id <id>"}</code></th>
+            <td>Give this logical call a stable identity.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--dry-run"}</code></th>
+            <td>Prepare only: writes no state and keeps no plan.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>{"--yes"}</code></th>
+            <td>Execute the plan this process just prepared, without bypassing any check.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A run prepares first: it reads the archive, freezes the collected posts and a draft workspace, and writes nothing to the target. The Chinese drafts come from the archive text; the English drafts come from the editorial file, which an Agent supplies. Executing re-validates the final drafts before anything is written: it refuses while editorial placeholders remain, and it refuses when a target file already exists. <code>{"syndroo status --fetch"}</code> prints the fetch ledger summary.</p>
+    <p>ZIP64 archives are refused: an archive over 4 GiB, or with more than 65,535 entries, cannot be collected. Posts deleted on X are absent from the archive, so they are never collected. A video carries no still frame in the archive, so the editorial input must also supply a poster image for it.</p>
 
     <h2 id="server">syndroo server</h2>
     <p><code>{"server init"}</code> installs the released <code>{"@syndroo/cli"}</code> and <code>{"@syndroo/cloudflare"}</code> packages, and installs project-local Wrangler. The workflow is fixture-tested without live Cloudflare, GitHub, Meta or Threads acceptance. Registry publication and product deployment are separate release actions.</p>
@@ -323,6 +381,7 @@ export const metadata = {
     <li><a href="#connect">syndroo connect</a></li>
     <li><a href="#publish">syndroo publish</a></li>
     <li><a href="#status">syndroo status</a></li>
+    <li><a href="#fetch">syndroo fetch</a></li>
     <li><a href="#server">syndroo server</a></li>
     <li><a href="#exit-codes">Exit codes</a></li>
     <li><a href="#related">Related</a></li>

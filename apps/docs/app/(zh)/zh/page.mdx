@@ -55,6 +55,10 @@ export const metadata = {
             <th scope="row"><code>{"syndroo status"}</code></th>
             <td>读取提供商、连接和操作。此命令只读：不会联系平台，也不会修复本地状态。</td>
           </tr>
+          <tr>
+            <th scope="row"><code>{"syndroo fetch --archive <file>"}</code></th>
+            <td>从 X 官方数据存档中把帖子采集到内容仓库。只读：只读取本地存档，从不访问网络。不在本站所描述的 {versions.cli} 软件包中：已合并进产品仓库，将在下一个 npm 版本中发布，已针对存档样本完成验证，真实存档验收仍待完成。</td>
+          </tr>
         </tbody>
       </table>
     </div>
